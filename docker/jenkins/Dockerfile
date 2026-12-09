@@ -7,7 +7,7 @@ USER root
 RUN sed -i 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g; s|security.debian.org|mirrors.tuna.tsinghua.edu.cn|g' \
         /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true \
     && apt-get update \
-    && apt-get install -y --no-install-recommends python3 python3-venv python3-pip \
+    && apt-get install -y --no-install-recommends python3 python3-venv python3-pip libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 USER jenkins
