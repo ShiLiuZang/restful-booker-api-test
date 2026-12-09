@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Logs & Test Reports
+logs/
+reports/
+allure-results/
+allure-report/
+
+# IDE & Local config
+.idea/
+.vscode/
+.apifox/
+.env

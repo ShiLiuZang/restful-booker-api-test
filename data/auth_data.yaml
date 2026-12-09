@@ -1,0 +1,197 @@
+# -*- coding: utf-8 -*-
+# 认证模块（POST /auth）数据驱动测试用例集（共 13 条，覆盖正向/负向/边界/安全）
+
+auth_json_cases:
+  - case_id: AUTH-01
+    title: 正确账号密码登录成功
+    category: 正向
+    severity: blocker
+    payload:
+      username: "admin"
+      password: "password123"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.token"
+          op: "not_empty"
+
+  - case_id: AUTH-02
+    title: 错误账号登录失败
+    category: 负向
+    severity: critical
+    payload:
+      username: "wrong_user"
+      password: "password123"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-03
+    title: 错误密码登录失败
+    category: 负向
+    severity: critical
+    payload:
+      username: "admin"
+      password: "wrong_password"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-04
+    title: 缺少账号字段
+    category: 负向
+    severity: normal
+    payload:
+      password: "password123"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-05
+    title: 缺少密码字段
+    category: 负向
+    severity: normal
+    payload:
+      username: "admin"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-06
+    title: 账号密码为空字符串
+    category: 边界值
+    severity: normal
+    payload:
+      username: ""
+      password: ""
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-07
+    title: 账号密码传入null
+    category: 边界值
+    severity: normal
+    payload:
+      username: null
+      password: null
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-08
+    title: 登录传入空请求体
+    category: 边界值
+    severity: normal
+    payload: {}
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-09
+    title: 登录账号大小写敏感校验
+    category: 边界值
+    severity: normal
+    payload:
+      username: "ADMIN"
+      password: "password123"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-10
+    title: 登录账号前后空格校验
+    category: 边界值
+    severity: normal
+    payload:
+      username: " admin "
+      password: "password123"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-11
+    title: 登录接口SQL注入防护
+    category: 安全性
+    severity: critical
+    payload:
+      username: "admin' OR '1'='1"
+      password: "password123"
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+  - case_id: AUTH-12
+    title: 字段类型异常校验
+    category: 负向
+    severity: normal
+    payload:
+      username: 12345
+      password: true
+    expected:
+      status_code: 200
+      json:
+        - path: "$.reason"
+          op: "eq"
+          value: "Bad credentials"
+        - path: "$.token"
+          op: "not_exists"
+
+auth_raw_cases:
+  - case_id: AUTH-13
+    title: 登录传入非法JSON格式
+    category: 负向
+    severity: normal
+    raw_body: "{invalid json"
+    expected:
+      status_code: 400

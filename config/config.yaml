@@ -1,0 +1,36 @@
+# -*- coding: utf-8 -*-
+# Restful-Booker 接口自动化测试多环境配置
+default_env: test
+
+environments:
+  dev:
+    base_url: "https://restful-booker.herokuapp.com"
+    timeout: 15
+    retry_total: 2
+    retry_backoff: 0.5
+    auth:
+      username: "admin"
+      password: "password123"
+
+  test:
+    base_url: "https://restful-booker.herokuapp.com"
+    timeout: 15
+    retry_total: 2
+    retry_backoff: 0.5
+    auth:
+      username: "admin"
+      password: "password123"
+
+  staging:
+    base_url: "https://restful-booker.herokuapp.com"
+    timeout: 20
+    retry_total: 3
+    retry_backoff: 1.0
+    auth:
+      username: "admin"
+      password: "password123"
+
+notify:
+  # 如需开启群通知，可在环境变量或此处配置 Webhook URL
+  webhook_url: ""
+  channel: "feishu"  # 支持 feishu / dingtalk / wecom

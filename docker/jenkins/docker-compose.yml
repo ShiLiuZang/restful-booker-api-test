@@ -1,0 +1,17 @@
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jenkins-api-auto
+    restart: unless-stopped
+    ports:
+      - "8080:8080"   # Jenkins Web 管理页面
+      - "50000:50000" # Agent 连接端口
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - jenkins_home:/var/jenkins_home
+
+volumes:
+  jenkins_home:

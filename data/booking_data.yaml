@@ -1,0 +1,202 @@
+# -*- coding: utf-8 -*-
+# 预订模块（/booking）测试数据：包含标准载荷、查询筛选、异常边界、鉴权矩阵与 Schema
+
+default_booking_payload:
+  firstname: "Jim"
+  lastname: "Brown"
+  totalprice: 111
+  depositpaid: true
+  bookingdates:
+    checkin: "2026-01-01"
+    checkout: "2026-01-05"
+  additionalneeds: "Breakfast"
+
+updated_booking_payload:
+  firstname: "James"
+  lastname: "Wilson"
+  totalprice: 222
+  depositpaid: false
+  bookingdates:
+    checkin: "2026-02-01"
+    checkout: "2026-02-05"
+  additionalneeds: "Lunch"
+
+basic_auth_update_payload:
+  firstname: "BasicAuthUser"
+  lastname: "Smith"
+  totalprice: 555
+  depositpaid: false
+  bookingdates:
+    checkin: "2026-03-01"
+    checkout: "2026-03-06"
+  additionalneeds: "Dinner"
+
+partial_update_payload:
+  firstname: "UpdatedJim"
+  totalprice: 333
+
+# 预订详情 JSON Schema（用于契约结构校验）
+booking_detail_schema:
+  type: object
+  required:
+    - firstname
+    - lastname
+    - totalprice
+    - depositpaid
+    - bookingdates
+  properties:
+    firstname:
+      type: string
+    lastname:
+      type: string
+    totalprice:
+      type: integer
+    depositpaid:
+      type: boolean
+    bookingdates:
+      type: object
+      required:
+        - checkin
+        - checkout
+      properties:
+        checkin:
+          type: string
+        checkout:
+          type: string
+    additionalneeds:
+      type: string
+
+# 1. GET /booking 筛选查询数据驱动用例
+query_filter_cases:
+  - case_id: QRY-01
+    title: 无条件查询全部预订列表
+    params: {}
+    expected:
+      status_code: 200
+      json:
+        - path: "$"
+          op: "is_list"
+        - path: "$"
+          op: "min_len"
+          value: 1
+        - path: "$[0].bookingid"
+          op: "exists"
+
+  - case_id: QRY-02
+    title: 按姓名精确筛选预订
+    params:
+      firstname: "Jim"
+      lastname: "Brown"
+    expected:
+      status_code: 200
+      json:
+        - path: "$"
+          op: "is_list"
+
+  - case_id: QRY-03
+    title: 按入住退房日期筛选
+    params:
+      checkin: "2025-01-01"
+      checkout: "2027-01-01"
+    expected:
+      status_code: 200
+      json:
+        - path: "$"
+          op: "is_list"
+
+  - case_id: QRY-04
+    title: 按不存在姓名筛选返回空数组
+    params:
+      firstname: "NotExistUser99999"
+    expected:
+      status_code: 200
+      json:
+        - path: "$"
+          op: "empty_list"
+
+  - case_id: QRY-05
+    title: 姓名与日期多条件组合筛选
+    params:
+      firstname: "Jim"
+      checkin: "2025-01-01"
+    expected:
+      status_code: 200
+      json:
+        - path: "$"
+          op: "is_list"
+
+# 2. GET /booking/{id} 异常 ID 用例
+invalid_get_id_cases:
+  - case_id: GET-ERR-01
+    title: 查询不存在的预订ID返回404
+    booking_id: 99999999
+    expected_status: 404
+
+  - case_id: GET-ERR-02
+    title: 查询路径ID为非数字返回404
+    booking_id: "abc"
+    expected_status: 404
+
+# 3. 鉴权与防越权 403 矩阵（PUT / PATCH / DELETE）
+unauthorized_matrix_cases:
+  - case_id: SEC-01
+    title: PUT不带Cookie鉴权被拒
+    method: "PUT"
+    auth_mode: "none"
+    expected_status: 403
+
+  - case_id: SEC-02
+    title: PUT携带无效Token被拒
+    method: "PUT"
+    auth_mode: "invalid_token"
+    expected_status: 403
+
+  - case_id: SEC-03
+    title: PATCH不带Cookie鉴权被拒
+    method: "PATCH"
+    auth_mode: "none"
+    expected_status: 403
+
+  - case_id: SEC-04
+    title: PATCH携带无效Token被拒
+    method: "PATCH"
+    auth_mode: "invalid_token"
+    expected_status: 403
+
+  - case_id: SEC-05
+    title: DELETE不带Cookie鉴权被拒
+    method: "DELETE"
+    auth_mode: "none"
+    expected_status: 403
+
+  - case_id: SEC-06
+    title: DELETE携带无效Token被拒
+    method: "DELETE"
+    auth_mode: "invalid_token"
+    expected_status: 403
+
+  - case_id: SEC-07
+    title: DELETE携带错误BasicAuth被拒
+    method: "DELETE"
+    auth_mode: "invalid_basic"
+    expected_status: 403
+
+# 4. 不存在 ID 的写操作 405 边界
+nonexistent_write_cases:
+  - case_id: BOUND-01
+    title: PUT修改不存在的ID返回405
+    method: "PUT"
+    booking_id: 99999999
+    expected_status: 405
+
+  - case_id: BOUND-02
+    title: PATCH修改不存在的ID返回405
+    method: "PATCH"
+    booking_id: 99999999
+    expected_status: 405
+
+  - case_id: BOUND-03
+    title: DELETE删除不存在的ID返回405
+    method: "DELETE"
+    booking_id: 99999999
+    expected_status: 405
