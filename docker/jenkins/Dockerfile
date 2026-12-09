@@ -1,20 +1,13 @@
-# 基于官方 Jenkins LTS（JDK 21），额外安装 Python 3 运行环境
-FROM jenkins/jenkins:lts-jdk21
+# 基于官方 Jenkins LTS（JDK 21），使用国内镜像加速并安装 Python 3 运行环境
+FROM docker.1ms.run/jenkins/jenkins:lts-jdk21
 
 USER root
 
-# 安装 Python 3、venv 和 pip（Debian 系镜像）
-RUN apt-get update \
+# 切换 Debian 软件源为清华镜像，加快 apt 安装速度
+RUN sed -i 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g; s|security.debian.org|mirrors.tuna.tsinghua.edu.cn|g' \
+        /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true \
+    && apt-get update \
     && apt-get install -y --no-install-recommends python3 python3-venv python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
 USER jenkins
-
-# 预装常用插件：流水线、Git、JUnit、时间戳、凭据绑定、Allure 报告
-RUN jenkins-plugin-cli --plugins \
-    workflow-aggregator \
-    git \
-    junit \
-    timestamper \
-    credentials-binding \
-    allure-jenkins-plugin
